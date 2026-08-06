@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Property Listing Management - HouseHub Admin</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #FFD700;
+            --bg-dark: #2D1B69;
+            --glass-bg: rgba(76, 29, 149, 0.75);
+            --glass-border: rgba(255, 215, 0, 0.22);
+        }
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+        }
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+        .sidebar-links {
+            list-style: none;
+            padding: 0;
+            margin-top: 30px;
+        }
+        .sidebar-links li {
+            margin-bottom: 15px;
+        }
+        .sidebar-links a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        .sidebar-links a:hover, .sidebar-links a.active {
+            background: var(--primary-color);
+            color: #000;
+            font-weight: 700;
+        }
+        .table-glass {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .table-glass th, .table-glass td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .action-btn.delete:hover {
+            background: #ef4444;
+            border-color: #ef4444;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1e293b;
+            padding: 40px;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 550px;
+            border: 1px solid var(--glass-border);
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+        .form-control {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            padding: 12px;
+            border-radius: 10px;
+            color: white;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- ── Admin Auth Guard (runs before any content renders) ── -->
+    <script>
+        (function() {
+            var token = localStorage.getItem('token');
+            var user  = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!token || !user || user.role !== 'admin') {
+                document.body.style.display = 'none';
+                window.location.replace(
+                    'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search) +
+                    '&reason=admin_only'
+                );
+            }
+        })();
+    </script>
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span class="logo-text-hub">Hub</span>
+            </div>
+            <ul class="sidebar-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Overview</a></li>
+                <li><a href="admin_properties.html" class="active"><i class="fas fa-house"></i> Property Listings</a></li>
+                <li><a href="admin_bookings.html"><i class="fas fa-calendar-check"></i> Lease Bookings</a></li>
+                <li><a href="admin_users.html"><i class="fas fa-users"></i> Users & Landlords</a></li>
+                <li><a href="index.html" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h1 style="font-size: 2.3rem;">House Property Listings</h1>
+                    <p style="color: #94a3b8;">Moderate, approve, add, or delete real estate rental listings.</p>
+                </div>
+                <button class="btn-primary" style="width: auto;" onclick="openModal()"><i class="fas fa-plus"></i> Post New Property</button>
+            </div>
+
+            <div class="glass-panel">
+                <table class="table-glass" id="propertyTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Image</th>
+                            <th>Property Name</th>
+                            <th>Type</th>
+                            <th>Rent ($/mo)</th>
+                            <th>Location</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- Loaded dynamically -->
+                    </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal for Posting New Property -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <h2 style="margin-top: 0; margin-bottom: 20px;"><i class="fas fa-house-medical"></i> Post New Rental House</h2>
+            <form id="addPropertyForm">
+                <div class="form-group">
+                    <label>Property Name / Title</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. Sunset Modern Villa" required>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Property Type</label>
+                        <select name="category" class="form-control" required>
+                            <option value="Apartment">Apartment</option>
+                            <option value="Luxury Villa">Luxury Villa</option>
+                            <option value="Independent House">Independent House</option>
+                            <option value="Studio Apartment">Studio Apartment</option>
+                            <option value="Farm House">Farm House</option>
+                            <option value="Duplex House">Duplex House</option>
+                            <option value="Penthouse">Penthouse</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Monthly Rent (₹)</label>
+                        <input type="number" name="price_per_month" class="form-control" placeholder="e.g. 3500" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Location / City</label>
+                    <input type="text" name="fuel_type" class="form-control" placeholder="e.g. Miami, FL" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Image URL</label>
+                    <input type="text" name="image_url" class="form-control" placeholder="https://images.unsplash.com/photo-...">
+                </div>
+
+                <div class="form-group">
+                    <label>Description & Amenities</label>
+                    <textarea name="description" class="form-control" placeholder="Luxury 4-bedroom house with pool, wifi, and garage..." rows="3"></textarea>
+                </div>
+
+                <div style="display: flex; gap: 15px; margin-top: 25px;">
+                    <button type="button" class="action-btn" style="flex: 1;" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" style="flex: 2;">Publish Listing</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) ? ((window.location.port === '8080' || window.location.port === '5000') ? window.location.origin : 'http://localhost:8080') : 'https://HouseHub-rental-management.onrender.com';
+        
+        async function fetchProperties() {
+            try {
+                const res = await fetch(`${API_BASE}/api/properties`);
+                const result = await res.json();
+                const props = Array.isArray(result.data?.[0]) ? result.data[0] : (result.data || result);
+                const tbody = document.querySelector('#propertyTable tbody');
+                tbody.innerHTML = '';
+
+                if (Array.isArray(props)) {
+                    props.forEach(p => {
+                        const tr = document.createElement('tr');
+                        const priceMo = p.price_per_month || (p.price_per_day ? p.price_per_day * 30 : 3000);
+                        tr.innerHTML = `
+                            <td>#H-${p._id || p.id}</td>
+                            <td><img src="${p.image_url || 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80'}" style="width: 55px; height: 40px; object-fit: cover; border-radius: 8px;" onerror="this.src='https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80'"></td>
+                            <td><strong>${p.name || p.title}</strong></td>
+                            <td><span style="background: rgba(0,210,255,0.15); color: var(--primary-color); padding: 4px 10px; border-radius: 12px; font-size: 0.85rem;">${p.category || p.type || 'House'}</span></td>
+                            <td><strong style="font-weight: 700;">₹${priceMo.toLocaleString()}</strong></td>
+                            <td>${p.location || p.fuel_type || 'Miami, FL'}</td>
+                            <td><span style="color: #10b981; font-weight: bold;">Approved</span></td>
+                            <td>
+                                <button class="action-btn delete" onclick="deleteProperty('${p._id || p.id}')" title="Delete Listing"><i class="fas fa-trash"></i> Delete</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+            } catch (err) {
+                console.error('Fetch error:', err);
+            }
+        }
+
+        async function deleteProperty(id) {
+            if (!confirm('Are you sure you want to remove this property listing?')) return;
+            try {
+                const res = await fetch(`${API_BASE}/api/properties/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    fetchProperties();
+                } else {
+                    alert('Error deleting property listing.');
+                }
+            } catch (err) {
+                console.error('Delete error:', err);
+            }
+        }
+
+        document.getElementById('addPropertyForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const formData = new FormData(e.target);
+            const body = Object.fromEntries(formData);
+
+            if (body.price_per_month) body.price_per_day = Math.round(Number(body.price_per_month) / 30);
+
+            try {
+                const res = await fetch(`${API_BASE}/api/properties`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                
+                if (res.ok) {
+                    alert('House rental listing created successfully!');
+                    e.target.reset();
+                    closeModal();
+                    fetchProperties();
+                } else {
+                    alert('Failed to publish property listing.');
+                }
+            } catch (err) {
+                console.error('Add property error:', err);
+            }
+        };
+
+        function openModal() { document.getElementById('addModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('addModal').style.display = 'none'; }
+
+        fetchProperties();
+    </script>
+</body>
+</html>
+

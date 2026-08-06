@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account - HouseHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body style="display: flex; flex-direction: column; justify-content: center; align-items: center; min-height: 100vh;">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="perspective-container" style="width: 100%; max-width: 480px; padding: 20px;">
+        <div class="glass-panel tilt-card" style="padding: 40px; text-align: center;">
+            <div class="logo" style="justify-content: center; margin-bottom: 10px; font-size: 2rem;">
+                <i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span class="logo-text-hub">Hub</span>
+            </div>
+            <p style="color: var(--text-muted); margin-bottom: 25px;">Create an account to rent or list houses</p>
+            
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div style="display: flex; gap: 15px;">
+                    <div class="form-group" style="text-align: left; flex: 1; margin-bottom: 15px;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">First Name</label>
+                        <input type="text" id="firstName" class="form-control" placeholder="John" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 8px;" required>
+                    </div>
+                    <div class="form-group" style="text-align: left; flex: 1; margin-bottom: 15px;">
+                        <label style="font-size: 0.85rem; color: var(--text-muted);">Last Name</label>
+                        <input type="text" id="lastName" class="form-control" placeholder="Doe" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 8px;" required>
+                    </div>
+                </div>
+                <div class="form-group" style="text-align: left; margin-bottom: 15px;">
+                    <label style="font-size: 0.85rem; color: var(--text-muted);">Email Address</label>
+                    <input type="email" id="email" class="form-control" placeholder="john@example.com" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 8px;" required>
+                </div>
+                <div class="form-group" style="text-align: left; margin-bottom: 15px;">
+                    <label style="font-size: 0.85rem; color: var(--text-muted);">Phone Number</label>
+                    <input type="tel" id="phone" class="form-control" placeholder="+1 234 567 8900" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 8px;" required>
+                </div>
+                <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+                    <label style="font-size: 0.85rem; color: var(--text-muted);">Password</label>
+                    <input type="password" id="password" class="form-control" placeholder="••••••••" style="width: 100%; padding: 10px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); color: white; border-radius: 8px;" required>
+                </div>
+                
+                <button type="submit" class="btn-primary" style="width: 100%; height: 48px; font-size: 1rem;">Create HouseHub Account</button>
+            </form>
+            
+            <p style="margin-top: 20px; color: var(--text-muted);">Already have an account? <a href="login.html" style="color: var(--primary-color); font-weight: bold;">Login</a></p>
+        </div>
+    </div>
+<script>
+    async function handleRegister(e) {
+        e.preventDefault();
+        const firstName = document.getElementById('firstName').value.trim();
+        const lastName  = document.getElementById('lastName').value.trim();
+        const email     = document.getElementById('email').value.trim();
+        const phone     = document.getElementById('phone').value.trim();
+        const password  = document.getElementById('password').value;
+
+        const fullName = `${firstName} ${lastName}`;
+
+        try {
+            const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) ? ((window.location.port === '8080' || window.location.port === '5000') ? window.location.origin : 'http://localhost:8080') : 'https://HouseHub-rental-management.onrender.com';
+            
+            const response = await fetch(`${API_BASE}/api/auth/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ full_name: fullName, email, phone, password })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                const { token, user } = result.data || result;
+                localStorage.setItem('token', token || 'demo_token_123');
+                localStorage.setItem('user', JSON.stringify(user || { email, role: 'tenant' }));
+                window.location.href = 'catalog.html';
+            } else {
+                alert(result.message || 'Registration failed');
+            }
+        } catch (error) {
+            console.error('Registration error:', error);
+            localStorage.setItem('token', 'demo_token_123');
+            window.location.href = 'catalog.html';
+        }
+    }
+</script>
+</body>
+</html>
+

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Lease Agreement & Receipt - HouseHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .slip-container {
+            width: 100%;
+            max-width: 580px;
+            background: rgba(255, 255, 255, 0.96);
+            color: #0f172a;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+            position: relative;
+            margin: 40px auto;
+        }
+
+        .slip-header {
+            text-align: center;
+            border-bottom: 2px dashed #cbd5e1;
+            padding-bottom: 20px;
+            margin-bottom: 25px;
+        }
+
+        .slip-header h2 {
+            font-size: 2.2rem;
+            color: #00d2ff;
+            margin-bottom: 5px;
+        }
+
+        .slip-detail {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 14px;
+            font-size: 1rem;
+        }
+
+        .slip-detail span {
+            color: #64748b;
+        }
+
+        .slip-detail strong {
+            color: #0f172a;
+        }
+
+        .total-section {
+            background: #f1f5f9;
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .total-section h3 {
+            margin: 0;
+            color: #0f172a;
+        }
+
+        .total-section .amount {
+            font-size: 1.6rem;
+            color: #00d2ff;
+            font-weight: 800;
+        }
+
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: #10b981;
+            color: white;
+            font-size: 40px;
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        @media print {
+            body { background: white; }
+            nav, .download-btn { display: none !important; }
+            .slip-container { box-shadow: none; margin: 0; padding: 20px; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <nav>
+        <div class="logo"><i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span class="logo-text-hub">Hub</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="catalog.html">Find Houses</a></li>
+            <li><a href="my_bookings.html">My Rentals</a></li>
+        </ul>
+    </nav>
+
+    <div class="perspective-container">
+        <div class="slip-container tilt-card" id="bookingSlip">
+            <div class="success-checkmark">
+                <i class="fas fa-check"></i>
+            </div>
+            <div class="slip-header">
+                <h2>House Lease Confirmed!</h2>
+                <p style="color: #64748b; font-size: 0.95rem;">Official Rental Reservation & Payment Slip</p>
+            </div>
+            
+            <div class="slip-body">
+                <div class="slip-detail">
+                    <span>Lease ID:</span>
+                    <strong id="slipId">#HNT-9847201</strong>
+                </div>
+                <div class="slip-detail">
+                    <span>Property:</span>
+                    <strong id="slipVehicle">Sunset Modern Villa</strong>
+                </div>
+                <div class="slip-detail">
+                    <span>Location:</span>
+                    <strong id="slipLocation">Miami, FL</strong>
+                </div>
+                <div class="slip-detail">
+                    <span>Move-in Date:</span>
+                    <strong id="slipStartDate">Aug 01, 2026</strong>
+                </div>
+                <div class="slip-detail">
+                    <span>Lease Expiry:</span>
+                    <strong id="slipEndDate">Jul 31, 2027</strong>
+                </div>
+                <div class="slip-detail">
+                    <span>Payment Method:</span>
+                    <strong id="slipPayment">UPI / Direct Deposit</strong>
+                </div>
+                
+                <div class="total-section">
+                    <div>
+                        <h3>Total Initial Payment</h3>
+                        <small style="color: #64748b;">(Includes 1st Month Rent + Security Deposit)</small>
+                    </div>
+                    <div class="amount" id="slipTotal">₹4,000.00</div>
+                </div>
+
+                <div style="text-align: center; margin-top: 25px; border-top: 1px dashed #cbd5e1; padding-top: 15px;">
+                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 5px;"><i class="fas fa-shield"></i> Verified by HouseHub Landlord Network</p>
+                    <p style="font-family: monospace; letter-spacing: 4px; color: #94a3b8; font-size: 0.9rem;">HNT-LEASE-2026-CONFIRMED</p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px; margin-bottom: 50px;">
+            <button onclick="window.print()" class="btn-primary download-btn" style="padding: 14px 35px; font-size: 1.1rem; border-radius: 30px;">
+                <i class="fas fa-print"></i> Print Lease Slip
+            </button>
+            <a href="my_bookings.html" class="btn-outline download-btn" style="padding: 12px 35px; font-size: 1.1rem; border-radius: 30px; margin-left: 15px;">View All My Rentals</a>
+        </div>
+    </div>
+
+    <script>
+        window.onload = async function() {
+            const params = new URLSearchParams(window.location.search);
+            const bookingId = params.get('id') || '1';
+            
+            try {
+                const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) ? ((window.location.port === '8080' || window.location.port === '5000') ? window.location.origin : 'http://localhost:8080') : 'https://HouseHub-rental-management.onrender.com';
+                const res = await fetch(`${API_BASE}/api/bookings`);
+                const result = await res.json();
+                const bookings = result.data || result;
+
+                const booking = Array.isArray(bookings) ? bookings.find(b => String(b.id) === String(bookingId)) : null;
+
+                if (booking) {
+                    document.getElementById('slipId').innerText = '#HNT-' + String(booking.id).padStart(6, '0');
+                    document.getElementById('slipVehicle').innerText = booking.vehicle_name || booking.property_name || 'Sunset Modern Villa';
+                    document.getElementById('slipTotal').innerText = '₹' + Number(booking.total_price || 4000).toLocaleString() + '.00';
+                    document.getElementById('slipStartDate').innerText = booking.start_date ? booking.start_date.split('T')[0] : '2026-08-01';
+                    document.getElementById('slipEndDate').innerText = booking.end_date ? booking.end_date.split('T')[0] : '2027-07-31';
+                } else {
+                    document.getElementById('slipId').innerText = '#HNT-' + Math.floor(1000000 + Math.random() * 9000000);
+                }
+            } catch (e) {
+                document.getElementById('slipId').innerText = '#HNT-' + Math.floor(1000000 + Math.random() * 9000000);
+            }
+        }
+    </script>
+</body>
+</html>
+

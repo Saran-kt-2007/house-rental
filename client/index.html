@@ -1,0 +1,438 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HouseHub - Smart House Rent Management System</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .hero-search-box {
+            background: rgba(199, 218, 221, 0.06);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)) 140px;
+            gap: 15px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        }
+
+        .search-field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .search-field label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .search-field select,
+        .search-field input {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-field select:focus,
+        .search-field input:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.25);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+            margin-bottom: 80px;
+        }
+
+        .feature-card {
+            padding: 40px 30px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            background: rgba(0, 212, 255, 0.1);
+            width: 80px;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-bottom: 10px;
+            box-shadow: 0 0 24px rgba(0, 212, 255, 0.28);
+        }
+
+        .stats-section {
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            padding: 50px 0;
+            border-top: 1px solid rgba(0, 212, 255, 0.2);
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+            background: linear-gradient(90deg, transparent, rgba(0, 212, 255, 0.04), transparent);
+            margin-bottom: 80px;
+        }
+
+        .stat-item {
+            text-align: center;
+            margin: 20px;
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: none;
+            filter: drop-shadow(0 0 12px rgba(0, 212, 255, 0.4));
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-top: 5px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-muted);
+            border-top: 1px solid var(--glass-border);
+            margin-top: auto;
+        }
+
+        .social-icons {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .social-icons a {
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            transition: 0.3s;
+        }
+
+        .social-icons a:hover {
+            color: var(--primary-color);
+            transform: translateY(-3px);
+            text-shadow: 0 0 12px rgba(0, 212, 255, 0.6);
+        }
+
+        /* Custom price dropdown */
+        .custom-select-wrapper {
+            position: relative;
+        }
+
+        .custom-select-trigger {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            color: #fff;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            user-select: none;
+            transition: border-color 0.3s;
+        }
+
+        .custom-select-trigger:hover {
+            border-color: var(--primary-color);
+        }
+
+        .custom-select-options {
+            display: none;
+            position: absolute;
+            top: calc(100% + 6px);
+            left: 0;
+            right: 0;
+            background: #020c1b;
+            border: 1px solid rgba(0, 212, 255, 0.25);
+            border-radius: 10px;
+            z-index: 999;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .custom-select-options.open {
+            display: block;
+        }
+
+        .custom-option {
+            padding: 11px 15px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #ccc;
+            transition: background 0.2s;
+        }
+
+        .custom-option:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .custom-option .rupee-sym {
+            font-family: 'Noto Sans', 'Segoe UI', Arial, sans-serif;
+            font-weight: 800;
+            font-size: 1.15em;
+            color: var(--primary-color);
+            text-shadow: 0 0 8px rgba(0, 212, 255, 0.6);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <nav>
+        <div class="logo"><i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span
+                class="logo-text-hub">Hub</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html" style="color: var(--primary-color);">Home</a></li>
+            <li><a href="catalog.html">Find Houses</a></li>
+            <li><a href="booking.html">Rent Home</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+        <div class="nav-actions" id="navActions">
+            <!-- Dynamically rendered by auth check -->
+        </div>
+    </nav>
+
+    <main class="hero">
+        <div class="hero-content">
+            <h1 class="hero-title">Discover <span class="amp-bold">&amp;</span> Rent Your Dream Home</h1>
+            <p class="hero-subtitle">HouseHub simplifies house rentals with verified listings, digital lease agreements,
+                instant booking, and transparent pricing across top cities.</p>
+
+            <div class="hero-search-box">
+                <div class="search-field">
+                    <label><i class="fas fa-location-dot"></i> City / Location</label>
+                    <select id="homeSearchCity">
+                        <option value="all">All Cities</option>
+                        <option value="Miami">Miami, FL</option>
+                        <option value="New York">New York, NY</option>
+                        <option value="Austin">Austin, TX</option>
+                        <option value="Los Angeles">Los Angeles, CA</option>
+                        <option value="San Francisco">San Francisco, CA</option>
+                        <option value="Seattle">Seattle, WA</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-building"></i> Property Type</label>
+                    <select id="homeSearchType">
+                        <option value="all">All Homes</option>
+                        <option value="Apartment">Apartments</option>
+                        <option value="Luxury Villa">Luxury Villas</option>
+                        <option value="Independent House">Independent Houses</option>
+                        <option value="Studio Apartment">Studio Apartments</option>
+                        <option value="Farm House">Farm Houses</option>
+                        <option value="Duplex House">Duplex Houses</option>
+                        <option value="Penthouse">Penthouses</option>
+                    </select>
+                </div>
+                <div class="search-field">
+                    <label><i class="fas fa-indian-rupee-sign"></i> Max Rent</label>
+                    <div class="custom-select-wrapper" id="priceDropdownWrapper">
+                        <input type="hidden" id="homeSearchPrice" value="all">
+                        <div class="custom-select-trigger" id="priceTrigger" onclick="togglePriceDropdown()">
+                            <span id="priceTriggerText">Any Price</span>
+                            <i class="fas fa-chevron-down" style="font-size:0.75rem; opacity:0.6;"></i>
+                        </div>
+                        <div class="custom-select-options" id="priceOptions">
+                            <div class="custom-option" onclick="selectPrice('all', 'Any Price')">Any Price</div>
+                            <div class="custom-option"
+                                onclick="selectPrice('2500', 'Under <b class=\'rupee-sym\'>₹</b>2,500/mo')">Under
+                                <b class="rupee-sym">₹</b>2,500/mo
+                            </div>
+                            <div class="custom-option"
+                                onclick="selectPrice('3500', 'Under <b class=\'rupee-sym\'>₹</b>3,500/mo')">Under
+                                <b class="rupee-sym">₹</b>3,500/mo
+                            </div>
+                            <div class="custom-option"
+                                onclick="selectPrice('5000', 'Under <b class=\'rupee-sym\'>₹</b>5,000/mo')">Under
+                                <b class="rupee-sym">₹</b>5,000/mo
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; align-items: flex-end;">
+                    <button class="btn-primary" style="width: 100%; height: 46px; padding: 0 15px; font-size: 0.95rem;"
+                        onclick="searchRedirect()">
+                        <i class="fas fa-search"></i> Search
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-image perspective-container">
+            <div class="tilt-card"
+                style="padding: 20px; border-radius: 30px; background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1);">
+                <img src="https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1000&q=80"
+                    alt="Luxury Rental Villa" style="border-radius: 20px; width: 100%;">
+            </div>
+        </div>
+    </main>
+
+    <div class="container perspective-container">
+        <div style="text-align: center; margin-bottom: 40px;">
+            <h2 style="font-size: 2.5rem; margin-bottom: 15px;">Why Tenants <span class="amp-bold">&amp;</span>
+                Landlords Choose HouseHub</h2>
+            <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto; font-size: 1.1rem;">A seamless digital
+                experience connecting renters with verified property owners.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="glass-panel tilt-card feature-card">
+                <div class="feature-icon"><i class="fas fa-house-circle-check"></i></div>
+                <h3>Verified Property Listings</h3>
+                <p style="color: var(--text-muted);">Every home listing is moderated and verified with accurate details,
+                    photos, and high-speed amenities.</p>
+            </div>
+            <div class="glass-panel tilt-card feature-card">
+                <div class="feature-icon"><i class="fas fa-file-contract"></i></div>
+                <h3>Instant Digital Lease</h3>
+                <p style="color: var(--text-muted);">Sign online lease agreements and generate official payment slips
+                    instantly without physical paperwork.</p>
+            </div>
+            <div class="glass-panel tilt-card feature-card">
+                <div class="feature-icon"><i class="fas fa-shield-halved"></i></div>
+                <h3>Role-Based Security</h3>
+                <p style="color: var(--text-muted);">Secure JWT authentication for Tenants, Landlords, and
+                    Administrators with full privacy controls.</p>
+            </div>
+        </div>
+
+        <div class="stats-section glass-panel">
+            <div class="stat-item">
+                <div class="stat-number">1,200+</div>
+                <div class="stat-label">Homes Listed</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">8,500+</div>
+                <div class="stat-label">Happy Tenants</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">99.4%</div>
+                <div class="stat-label">Satisfaction Rate</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Live Support</div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="logo" style="margin-bottom: 10px; font-size: 1.5rem;"><i
+                class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span
+                class="logo-text-hub">Hub</span></div>
+        <p>Revolutionizing real estate house rental management.</p>
+        <div class="social-icons">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+        <p style="margin-top: 30px; font-size: 0.9rem;">&copy; 2026 HouseHub Rental Management System. All Rights
+            Reserved.</p>
+    </footer>
+
+    <script>
+        // --- Auth-aware navigation ---
+        function updateNavAuth() {
+            const navActions = document.getElementById('navActions');
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || 'null');
+
+            if (token && user) {
+                const displayName = user.full_name || user.email?.split('@')[0] || 'User';
+                const initial = displayName.charAt(0).toUpperCase();
+                navActions.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 14px;">
+                        <a href="catalog.html" class="btn-outline" style="padding: 8px 18px; font-size: 0.9rem;"><i class="fas fa-search"></i> Browse Houses</a>
+                        <a href="profile.html" style="display: flex; align-items: center; gap: 10px; color: var(--text-muted); font-size: 0.95rem; transition: 0.3s;" onmouseenter="this.style.color='var(--primary-color)'" onmouseleave="this.style.color='var(--text-muted)'">
+                            <div style="width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--accent-color)); display: flex; align-items: center; justify-content: center; color: #2D1B69; font-weight: 700; font-size: 1rem; box-shadow: 0 3px 12px rgba(255,215,0,0.4);">${initial}</div>
+                            <span style="font-weight: 500;">${displayName}</span>
+                        </a>
+                        <a href="index.html" class="btn-outline" style="padding: 8px 16px; font-size: 0.85rem; border-color: rgba(255,100,100,0.5); color: rgba(255,150,150,0.9);" onclick="localStorage.clear()" onmouseenter="this.style.background='rgba(255,80,80,0.2)'" onmouseleave="this.style.background='transparent'">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                `;
+            } else {
+                navActions.innerHTML = `
+                    <a href="login.html" class="btn-outline" style="margin-right: 10px;">Login</a>
+                    <a href="register.html" class="btn-primary">Sign Up</a>
+                `;
+            }
+        }
+
+        // --- Custom price dropdown ---
+        function togglePriceDropdown() {
+            document.getElementById('priceOptions').classList.toggle('open');
+        }
+        function selectPrice(value, labelHtml) {
+            document.getElementById('homeSearchPrice').value = value;
+            document.getElementById('priceTriggerText').innerHTML = labelHtml;
+            document.getElementById('priceOptions').classList.remove('open');
+        }
+        document.addEventListener('click', function (e) {
+            const wrapper = document.getElementById('priceDropdownWrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                document.getElementById('priceOptions').classList.remove('open');
+            }
+        });
+
+        // --- Search with auto-login redirect ---
+        function searchRedirect() {
+            const city = document.getElementById('homeSearchCity').value;
+            const type = document.getElementById('homeSearchType').value;
+            const price = document.getElementById('homeSearchPrice').value;
+            const token = localStorage.getItem('token');
+
+            const catalogUrl = `catalog.html?category=${type !== 'all' ? type : 'all'}&city=${city}${price !== 'all' ? '&maxPrice=' + price : ''}`;
+
+            if (!token) {
+                // Not logged in — redirect to login, then come back to catalog with filters
+                window.location.href = `login.html?redirect=${encodeURIComponent(catalogUrl)}`;
+            } else {
+                window.location.href = catalogUrl;
+            }
+        }
+
+        // Initialize nav on page load
+        updateNavAuth();
+    </script>
+</body>
+
+</html>

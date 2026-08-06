@@ -1,0 +1,5 @@
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100%; }
+body { font-family: "Poppins", sans-serif; font-weight: 400; background: radial-gradient(circle at top, rgba(255, 215, 0, 0.15), transparent 40%), linear-gradient(180deg, #2d1b69 0%, #1e1045 100%); color: var(--text); }
+img { max-width: 100%; display: block; }
+button, input, textarea, select { font: inherit; }

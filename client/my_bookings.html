@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My House Rentals - HouseHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bookings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+        .booking-card {
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .status-pill {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            width: fit-content;
+        }
+        .status-confirmed {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid #10b981;
+        }
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f59e0b;
+            border: 1px solid #f59e0b;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <nav>
+        <div class="logo"><i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span class="logo-text-hub">Hub</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="catalog.html">Find Houses</a></li>
+            <li><a href="booking.html">Rent Home</a></li>
+            <li><a href="my_bookings.html" style="color: var(--primary-color);">My Rentals</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="index.html" class="btn-outline" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+            <div>
+                <h1 style="font-size: 2.5rem;"><i class="fas fa-key" style="color: var(--primary-color);"></i> My House Rentals <span class="amp-bold">&amp;</span> Leases</h1>
+                <p style="color: var(--text-muted);">Manage your active home rentals, view lease slips, and track move-in dates.</p>
+            </div>
+            <a href="catalog.html" class="btn-primary"><i class="fas fa-search"></i> Browse More Homes</a>
+        </div>
+
+        <div class="bookings-grid" id="userBookingsGrid">
+            <!-- Loaded dynamically -->
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) ? ((window.location.port === '8080' || window.location.port === '5000') ? window.location.origin : 'http://localhost:8080') : 'https://HouseHub-rental-management.onrender.com';
+
+        async function fetchMyBookings() {
+            const grid = document.getElementById('userBookingsGrid');
+            const token = localStorage.getItem('token');
+
+            grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1;">Loading your house rentals...</p>';
+
+            try {
+                const res = await fetch(`${API_BASE}/api/bookings/my-bookings`, {
+                    headers: token ? { 'Authorization': `Bearer ${token}` } : {}
+                });
+                const result = await res.json();
+                const rentals = Array.isArray(result.data?.[0]) ? result.data[0] : (result.data || result);
+
+                grid.innerHTML = '';
+
+                if (Array.isArray(rentals) && rentals.length > 0) {
+                    rentals.forEach(b => {
+                        const card = document.createElement('div');
+                        card.className = 'glass-panel tilt-card booking-card';
+
+                        const statusClass = (b.status || 'confirmed') === 'confirmed' ? 'status-confirmed' : 'status-pending';
+
+                        card.innerHTML = `
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <span class="status-pill ${statusClass}">${b.status || 'Active Lease'}</span>
+                                <span style="font-size: 0.85rem; color: var(--text-muted);"><i class="fas fa-hashtag"></i> Lease #${b.id}</span>
+                            </div>
+                            <h3 style="font-size: 1.3rem;">${b.vehicle_name || b.property_name || 'Sunset Modern Villa'}</h3>
+                            <p style="font-size: 0.9rem; color: var(--text-muted);">
+                                <i class="fas fa-calendar"></i> Lease Period: <strong>${b.start_date ? b.start_date.split('T')[0] : '2026-08-01'}</strong> to <strong>${b.end_date ? b.end_date.split('T')[0] : '2026-08-31'}</strong>
+                            </p>
+                            <div style="display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 10px;">
+                                <span>Total Rent Paid / Due</span>
+                                <strong style="color: var(--primary-color); font-size: 1.2rem;">₹${Number(b.total_price || 3500).toLocaleString()}</strong>
+                            </div>
+                            <a href="slip.html?id=${b.id}" class="btn-outline" style="text-align: center; width: 100%;">
+                                <i class="fas fa-file-invoice"></i> View Digital Lease <span class="amp-bold">&amp;</span> Receipt
+                            </a>
+                        `;
+                        grid.appendChild(card);
+                    });
+                } else {
+                    grid.innerHTML = `
+                        <div class="glass-panel" style="grid-column: 1/-1; text-align: center; padding: 50px;">
+                            <i class="fas fa-house-chimney-crack" style="font-size: 3rem; color: var(--text-muted); margin-bottom: 15px;"></i>
+                            <h2>No Active House Rentals</h2>
+                            <p style="color: var(--text-muted); margin-bottom: 20px;">You haven't reserved any rental houses yet.</p>
+                            <a href="catalog.html" class="btn-primary">Browse Available Homes</a>
+                        </div>
+                    `;
+                }
+            } catch (err) {
+                console.error('My bookings error:', err);
+                grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; color: #ef4444;">Unable to load rentals. Is backend server reachable?</p>';
+            }
+        }
+
+        fetchMyBookings();
+    </script>
+</body>
+</html>
+

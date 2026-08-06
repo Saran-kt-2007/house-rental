@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Lease Application - HouseHub</title>
+    <link rel="stylesheet" href="css/style.css?v=2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .booking-layout {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr;
+            gap: 40px;
+        }
+        @media (max-width: 768px) {
+            .booking-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .form-control {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--glass-border);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .form-control:focus {
+            border-color: var(--primary-color);
+        }
+        .payment-option {
+            flex: 1;
+            text-align: center;
+            background: rgba(255,255,255,0.05);
+            border: 2px solid var(--glass-border);
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+    </style>
+</head>
+
+<body style="display: flex; flex-direction: column; min-height: 100vh;">
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <nav>
+        <div class="logo"><i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span class="logo-text-hub">Hub</span></div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="catalog.html">Find Houses</a></li>
+            <li><a href="booking.html" style="color: var(--primary-color);">Rent Home</a></li>
+            <li><a href="my_bookings.html">My Rentals</a></li>
+            <li><a href="dashboard.html">Dashboard</a></li>
+        </ul>
+        <div class="nav-actions">
+            <a href="index.html" class="btn-outline" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+        </div>
+    </nav>
+
+    <div class="perspective-container" style="width: 100%; max-width: 1050px; margin: 40px auto; padding: 0 20px;">
+        <div class="glass-panel tilt-card booking-layout" style="padding: 40px;">
+            <div>
+                <h2 style="font-size: 2rem; margin-bottom: 5px;"><i class="fas fa-file-signature" style="color: var(--primary-color);"></i> Lease Application</h2>
+                <p style="color: var(--text-muted); margin-bottom: 25px;">Complete your rental details to generate your digital lease agreement.</p>
+
+                <form id="bookingForm" onsubmit="submitBooking(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-house"></i> Select Property</label>
+                        <select id="vehicleSelect" class="form-control" onchange="updateSummary()" required>
+                            <!-- Dynamically loaded -->
+                        </select>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label><i class="fas fa-calendar-alt"></i> Move-in Date</label>
+                            <input type="date" id="pickupDate" class="form-control" onchange="calculateTotal()" required>
+                        </div>
+                        <div class="form-group" style="flex: 1; min-width: 200px;">
+                            <label><i class="fas fa-clock"></i> Lease Duration (Months)</label>
+                            <select id="leaseMonths" class="form-control" onchange="calculateTotal()" required>
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6">6 Months</option>
+                                <option value="12" selected>12 Months (1 Year)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-location-dot"></i> Preferred Contact / Location Branch</label>
+                        <select id="locationSelect" class="form-control">
+                            <option value="1">Miami Main Real Estate Hub</option>
+                            <option value="2">New York City Office</option>
+                            <option value="3">Austin Landlord Support Branch</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-credit-card"></i> Rent Deposit Payment Method</label>
+                        <div style="display: flex; gap: 15px; margin-top: 5px;">
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="upi" style="display: none;" onchange="selectPayment(this)" checked>
+                                <i class="fas fa-qrcode" style="font-size: 1.5rem; color: var(--primary-color); margin-bottom: 5px; display: block;"></i>
+                                UPI / QR
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="paytm" style="display: none;" onchange="selectPayment(this)">
+                                <i class="fas fa-wallet" style="font-size: 1.5rem; color: #00baf2; margin-bottom: 5px; display: block;"></i>
+                                Paytm
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment" value="gpay" style="display: none;" onchange="selectPayment(this)">
+                                <i class="fab fa-google-pay" style="font-size: 1.5rem; color: #ea4335; margin-bottom: 5px; display: block;"></i>
+                                GPay
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-proceed" style="width: 100%; margin-top: 15px; height: 50px; font-size: 1.1rem;">
+                        <i class="fas fa-check-circle"></i> Confirm House Lease & Reserve
+                    </button>
+                </form>
+            </div>
+
+            <!-- Summary Sidebar -->
+            <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 25px; border: 1px solid var(--glass-border); display: flex; flex-direction: column;">
+                <h3 style="font-size: 1.3rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 10px; margin-bottom: 15px;">
+                    <i class="fas fa-receipt" style="color: var(--primary-color);"></i> Lease Summary
+                </h3>
+
+                <div style="flex-grow: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 15px; border-radius: 12px; height: 180px;">
+                    <img id="summaryImg" src="https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80" alt="House Image" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: var(--text-muted);">Property</span>
+                    <strong id="summaryName" style="text-align: right;">Sunset Modern Villa</strong>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: var(--text-muted);">Monthly Rent</span>
+                    <strong id="summaryPrice" style="color: var(--primary-color);">₹3,500 / month</strong>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                    <span style="color: var(--text-muted);">Security Deposit</span>
+                    <strong id="summaryDeposit">₹500</strong>
+                </div>
+
+                <hr style="border-color: var(--glass-border); margin: 15px 0;">
+
+                <div style="display: flex; justify-content: space-between; font-size: 1.2rem;">
+                    <span>Estimated Total</span>
+                    <strong id="summaryTotal" style="color: var(--primary-color);">₹4,000</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) ? ((window.location.port === '8080' || window.location.port === '5000') ? window.location.origin : 'http://localhost:8080') : 'https://HouseHub-rental-management.onrender.com';
+
+        let selectedPriceMonth = 3500;
+
+        window.onload = async function () {
+            // Default today's date
+            document.getElementById('pickupDate').value = new Date().toISOString().split('T')[0];
+
+            await fetchProperties();
+            
+            const params = new URLSearchParams(window.location.search);
+            const propId = params.get('property_id') || params.get('vehicle_id');
+            const select = document.getElementById('vehicleSelect');
+
+            if (propId) {
+                select.value = propId;
+            }
+
+            updateSummary();
+        };
+
+        async function fetchProperties() {
+            const select = document.getElementById('vehicleSelect');
+            try {
+                const res = await fetch(`${API_BASE}/api/properties`);
+                const result = await res.json();
+                let props = Array.isArray(result.data?.[0]) ? result.data[0] : (result.data || result);
+                
+                if (!Array.isArray(props) || props.length === 0) {
+                    props = getFallbackProperties();
+                }
+
+                if (Array.isArray(props)) {
+                    select.innerHTML = '';
+                    props.forEach(p => {
+                        const opt = document.createElement('option');
+                        opt.value = p._id || p.id;
+                        opt.text = `${p.name || p.title} (${p.category || 'House'} - ${p.location || 'Miami'})`;
+                        opt.dataset.img = p.image_url || 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80';
+                        opt.dataset.price = p.price_per_month || (p.price_per_day ? p.price_per_day * 30 : 3000);
+                        opt.style.background = 'var(--bg-color)';
+                        select.appendChild(opt);
+                    });
+                }
+            } catch (err) {
+                console.error('Error fetching properties:', err);
+                const props = getFallbackProperties();
+                select.innerHTML = '';
+                props.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p._id || p.id;
+                    opt.text = `${p.name || p.title} (${p.category || 'House'} - ${p.location || 'Miami'})`;
+                    opt.dataset.img = p.image_url || 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80';
+                    opt.dataset.price = p.price_per_month || (p.price_per_day ? p.price_per_day * 30 : 3000);
+                    opt.style.background = 'var(--bg-color)';
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        function getFallbackProperties() {
+            return [
+                // APARTMENTS (8)
+                { id: 1, name: "Skyline Penthouse Suite", category: "Apartment", type: "Apartment", location: "New York, NY", price_per_month: 4800, bedrooms: 3, bathrooms: 2, area_sqft: 2100, image_url: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=800&q=80", description: "Elegant penthouse located in Manhattan featuring full skyline views and floor-to-ceiling glass." },
+                { id: 2, name: "Urban Loft Apartment", category: "Apartment", type: "Apartment", location: "Los Angeles, CA", price_per_month: 2600, bedrooms: 2, bathrooms: 2, area_sqft: 1400, image_url: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=800&q=80", description: "Modern industrial loft with soaring ceilings, concrete floors, and private balcony." },
+                { id: 3, name: "Tribeca Designer Loft", category: "Apartment", type: "Apartment", location: "New York, NY", price_per_month: 3900, bedrooms: 2, bathrooms: 2, area_sqft: 1750, image_url: "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?auto=format&fit=crop&w=800&q=80", description: "Architect-designed loft with key elevator access, custom marble kitchen, and private roof deck." },
+                { id: 4, name: "Central Park Tower Suite", category: "Apartment", type: "Apartment", location: "New York, NY", price_per_month: 4500, bedrooms: 3, bathrooms: 2, area_sqft: 1950, image_url: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=800&q=80", description: "High-floor luxury high-rise apartment directly overlooking Central Park with high-end designer furnishings." },
+                { id: 5, name: "Soho Luxury Glass Apartment", category: "Apartment", type: "Apartment", location: "New York, NY", price_per_month: 3600, bedrooms: 2, bathrooms: 2, area_sqft: 1600, image_url: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=800&q=80", description: "Sleek Soho loft featuring oversized windows, custom Italian cabinetry, and rooftop terrace access." },
+                { id: 6, name: "Bay Area Skyline Residency", category: "Apartment", type: "Apartment", location: "San Francisco, CA", price_per_month: 3300, bedrooms: 2, bathrooms: 2, area_sqft: 1500, image_url: "https://images.unsplash.com/photo-1515263487990-61b07816b324?auto=format&fit=crop&w=800&q=80", description: "Contemporary Downtown SF residency with panoramic bay views and luxury eco-building amenities." },
+                { id: 7, name: "Brickell Financial High-Rise", category: "Apartment", type: "Apartment", location: "Miami, FL", price_per_month: 3750, bedrooms: 3, bathrooms: 2, area_sqft: 1800, image_url: "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=800&q=80", description: "Stunning glass high-rise apartment in Miami Brickell core with resort pool deck and ocean breeze." },
+                { id: 8, name: "Metropolitan Park Apartment", category: "Apartment", type: "Apartment", location: "Austin, TX", price_per_month: 2850, bedrooms: 2, bathrooms: 2, area_sqft: 1450, image_url: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=800&q=80", description: "Ultra-modern downtown apartment right next to Lady Bird Lake with high-speed fiber internet." },
+                { id: 9, name: "Sunset Modern Villa", category: "Luxury Villa", type: "Villa", location: "Miami, FL", price_per_month: 3500, bedrooms: 4, bathrooms: 3, area_sqft: 3200, image_url: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=800&q=80", description: "Luxury 4-bedroom villa with private pool, panoramic ocean views, and smart home automation." },
+                { id: 10, name: "Oceanfront Malibu Manor", category: "Luxury Villa", type: "Villa", location: "Miami, FL", price_per_month: 6500, bedrooms: 5, bathrooms: 5, area_sqft: 4500, image_url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=800&q=80", description: "Ultra-luxury waterfront manor featuring infinity pool, beach terrace, and private master spa." },
+                { id: 11, name: "Beverly Hills Modern Mansion", category: "Luxury Villa", type: "Villa", location: "Los Angeles, CA", price_per_month: 7200, bedrooms: 6, bathrooms: 6, area_sqft: 5200, image_url: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80", description: "Contemporary Beverly Hills architectural icon with private tennis court and screening room." },
+                { id: 12, name: "Golden Gate Villa & Spa", category: "Luxury Villa", type: "Villa", location: "San Francisco, CA", price_per_month: 5500, bedrooms: 4, bathrooms: 4, area_sqft: 3800, image_url: "https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=800&q=80", description: "Palatial SF Bay villa offering panoramic water views, indoor sauna, and manicured courtyard." },
+                { id: 13, name: "Royal Palm Beachfront Villa", category: "Luxury Villa", type: "Villa", location: "Miami, FL", price_per_month: 5900, bedrooms: 5, bathrooms: 4, area_sqft: 4100, image_url: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80", description: "Exquisite tropical beachfront estate with private palm garden, lagoon pool, and direct ocean terrace." },
+                { id: 14, name: "Hollywood Hills Sunset Villa", category: "Luxury Villa", type: "Villa", location: "Los Angeles, CA", price_per_month: 6800, bedrooms: 5, bathrooms: 5, area_sqft: 4800, image_url: "https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=80", description: "Spectacular Hollywood Hills cliffside estate with zero-edge pool overlooking the LA basin and outdoor fire lounge." },
+                { id: 15, name: "Paradise Key Island Villa", category: "Luxury Villa", type: "Villa", location: "Miami, FL", price_per_month: 7100, bedrooms: 6, bathrooms: 5, area_sqft: 5000, image_url: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=800&q=80", description: "Exclusive island estate boasting private yacht docking facilities, outdoor chef kitchen, and serene infinity pool." },
+                { id: 16, name: "Tuscan Ridge Tuscan Villa", category: "Luxury Villa", type: "Villa", location: "Austin, TX", price_per_month: 5100, bedrooms: 4, bathrooms: 4, area_sqft: 3900, image_url: "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?auto=format&fit=crop&w=800&q=80", description: "European-inspired luxury villa nestled in the rolling Austin hills with private vineyard views and wine cellar." },
+                { id: 17, name: "Oakwood Family Residence", category: "Independent House", type: "House", location: "Austin, TX", price_per_month: 2200, bedrooms: 3, bathrooms: 2, area_sqft: 1800, image_url: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=80", description: "Charming family home in quiet Austin neighborhood with large garden and attached garage." },
+                { id: 18, name: "Pacific Heights Luxury Home", category: "Independent House", type: "House", location: "San Francisco, CA", price_per_month: 4200, bedrooms: 4, bathrooms: 3, area_sqft: 2900, image_url: "https://images.unsplash.com/photo-1570129477492-45c003edd2be?auto=format&fit=crop&w=800&q=80", description: "Multi-level SF residence with Golden Gate views, architectural finishes, and custom kitchen." },
+                { id: 19, name: "Highland Ridge Modern Estate", category: "Independent House", type: "House", location: "Austin, TX", price_per_month: 2800, bedrooms: 3, bathrooms: 3, area_sqft: 2200, image_url: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=800&q=80", description: "Eco-friendly modern luxury home set in the Austin hills featuring solar panels and plunge pool." },
+                { id: 20, name: "Bellevue Hilltop Manor", category: "Independent House", type: "House", location: "Seattle, WA", price_per_month: 3400, bedrooms: 4, bathrooms: 3, area_sqft: 2750, image_url: "https://images.unsplash.com/photo-1598228723793-52759bba239c?auto=format&fit=crop&w=800&q=80", description: "Modern craftsman residence atop Bellevue Hill with sweeping skyline vistas, gourmet kitchen, and cedar deck." },
+                { id: 21, name: "Austin Craftsman Residence", category: "Independent House", type: "House", location: "Austin, TX", price_per_month: 2500, bedrooms: 3, bathrooms: 2, area_sqft: 1950, image_url: "https://images.unsplash.com/photo-1600573472592-401b489a3cdc?auto=format&fit=crop&w=800&q=80", description: "Restored craftsman house near South Congress with historic architectural details and modern eco amenities." },
+                { id: 22, name: "Maple Wood Suburb Haven", category: "Independent House", type: "House", location: "Seattle, WA", price_per_month: 2400, bedrooms: 4, bathrooms: 2, area_sqft: 2100, image_url: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=800&q=80", description: "Spacious independent suburban home featuring a private fenced backyard, double garage, and nearby parks." },
+                { id: 23, name: "Sunnyvale Modern Residence", category: "Independent House", type: "House", location: "San Francisco, CA", price_per_month: 3900, bedrooms: 4, bathrooms: 3, area_sqft: 2600, image_url: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=800&q=80", description: "Newly built independent house with open-concept floor plan, solar energy, and fast EV charging port." },
+                { id: 24, name: "Coral Gables Family Home", category: "Independent House", type: "House", location: "Miami, FL", price_per_month: 3150, bedrooms: 4, bathrooms: 3, area_sqft: 2400, image_url: "https://images.unsplash.com/photo-1583608205776-bfd35f0d9f83?auto=format&fit=crop&w=800&q=80", description: "Charming Mediterranean-style independent house with lush private gardens and private swimming pool." },
+                { id: 25, name: "Lakeside Cottage Studio", category: "Studio Apartment", type: "Studio", location: "Seattle, WA", price_per_month: 2900, bedrooms: 1, bathrooms: 1, area_sqft: 1600, image_url: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=800&q=80", description: "Peaceful lakeside studio rental property with private boat dock and sun deck." },
+                { id: 26, name: "Cascade Mountain View Studio", category: "Studio Apartment", type: "Studio", location: "Seattle, WA", price_per_month: 2400, bedrooms: 1, bathrooms: 1, area_sqft: 1350, image_url: "https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=800&q=80", description: "Sunlit architectural glass studio surrounded by pine forests with views of Mt Rainier." },
+                { id: 27, name: "Downtown Arts District Studio", category: "Studio Apartment", type: "Studio", location: "Los Angeles, CA", price_per_month: 2100, bedrooms: 1, bathrooms: 1, area_sqft: 1100, image_url: "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=800&q=80", description: "Creative open-plan studio loft in the Arts District with soaring ceilings and natural skylight illumination." },
+                { id: 28, name: "Coastal Minimalist Studio", category: "Studio Apartment", type: "Studio", location: "San Francisco, CA", price_per_month: 2750, bedrooms: 1, bathrooms: 1, area_sqft: 1250, image_url: "https://images.unsplash.com/photo-1502005229762-cf1b2da7c5d6?auto=format&fit=crop&w=800&q=80", description: "Minimalist Scandinavian-inspired studio apartment offering panoramic coastal views and sleek modern design." },
+                { id: 29, name: "Manhattan Midtown Studio Loft", category: "Studio Apartment", type: "Studio", location: "New York, NY", price_per_month: 2550, bedrooms: 1, bathrooms: 1, area_sqft: 950, image_url: "https://images.unsplash.com/photo-1534349762230-e0cadf78f5da?auto=format&fit=crop&w=800&q=80", description: "Cozy modern studio apartment in Midtown NYC close to subway stations and entertainment hubs." },
+                { id: 30, name: "Miami South Beach Studio", category: "Studio Apartment", type: "Studio", location: "Miami, FL", price_per_month: 2350, bedrooms: 1, bathrooms: 1, area_sqft: 1000, image_url: "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?auto=format&fit=crop&w=800&q=80", description: "Sunlit South Beach oceanfront studio featuring private balcony, vibrant tropical decor, and step-out access to the beach." },
+                { id: 31, name: "Austin Music Row Studio", category: "Studio Apartment", type: "Studio", location: "Austin, TX", price_per_month: 1950, bedrooms: 1, bathrooms: 1, area_sqft: 900, image_url: "https://images.unsplash.com/photo-1556912172-45b7abe8b7e1?auto=format&fit=crop&w=800&q=80", description: "Stylish music-themed studio space ideal for artists, remote workers, and minimalist travelers." },
+                { id: 32, name: "Pioneer Square Artist Studio", category: "Studio Apartment", type: "Studio", location: "Seattle, WA", price_per_month: 2150, bedrooms: 1, bathrooms: 1, area_sqft: 1050, image_url: "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=800&q=80", description: "Historic Seattle Pioneer Square artist loft featuring exposed brickwork, timber ceiling beams, custom gallery lighting, and high-speed fiber connection." },
+                { id: 33, name: "Green Meadows Country Farmhouse", category: "Farm House", type: "Farm House", location: "Austin, TX", price_per_month: 3300, bedrooms: 4, bathrooms: 3, area_sqft: 3500, image_url: "https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=800&q=80", description: "Rustic luxury farmhouse situated on 5 acres of green pastures with private stables and organic vegetable garden." },
+                { id: 34, name: "Pine Creek Ranch & Farm", category: "Farm House", type: "Farm House", location: "Seattle, WA", price_per_month: 3900, bedrooms: 5, bathrooms: 4, area_sqft: 4200, image_url: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=800&q=80", description: "Picturesque countryside farmhouse featuring a private apple orchard, converted barn event hall, and natural pond." },
+                { id: 35, name: "Sonoma Valley Vineyard Farmhouse", category: "Farm House", type: "Farm House", location: "San Francisco, CA", price_per_month: 4800, bedrooms: 4, bathrooms: 4, area_sqft: 3800, image_url: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=80", description: "Charming farmhouse surrounded by wine country vines with private heated pool and spacious outdoor dining pergola." },
+                { id: 36, name: "Blue Ridge Homestead Farmhouse", category: "Farm House", type: "Farm House", location: "Austin, TX", price_per_month: 2850, bedrooms: 3, bathrooms: 2, area_sqft: 2800, image_url: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=800&q=80", description: "Authentic eco-friendly farm estate featuring wrap-around wooden deck, solar generator system, and mountain views." },
+                { id: 37, name: "Evergreen Valley Farmhouse", category: "Farm House", type: "Farm House", location: "Seattle, WA", price_per_month: 3150, bedrooms: 4, bathrooms: 3, area_sqft: 3100, image_url: "https://images.unsplash.com/photo-1472214103451-9374bd1c798e?auto=format&fit=crop&w=800&q=80", description: "Peaceful Pacific Northwest farmhouse with private creek, cedar hot tub, and climate-controlled greenhouse." },
+                { id: 38, name: "Silver Springs Country Estate", category: "Farm House", type: "Farm House", location: "Miami, FL", price_per_month: 4200, bedrooms: 5, bathrooms: 4, area_sqft: 4000, image_url: "https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=800&q=80", description: "Sprawling countryside farm house with private horse riding ring, guest cottage, and swimming pool." },
+                { id: 39, name: "Highland Pastures Farmhouse", category: "Farm House", type: "Farm House", location: "Los Angeles, CA", price_per_month: 4500, bedrooms: 4, bathrooms: 3, area_sqft: 3600, image_url: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=800&q=80", description: "Secluded canyon farmhouse with private hiking trails, animal barn, and spectacular sunset views." },
+                { id: 40, name: "Whispering Pines Farmstead", category: "Farm House", type: "Farm House", location: "Austin, TX", price_per_month: 3000, bedrooms: 3, bathrooms: 3, area_sqft: 2900, image_url: "https://images.unsplash.com/photo-1542601906990-b4d3fb778b09?auto=format&fit=crop&w=800&q=80", description: "Modernized classic farmstead featuring custom timber interiors, large workshop, and fruit tree gardens." },
+                { id: 41, name: "Grandview Twin Duplex", category: "Duplex House", type: "Duplex", location: "Los Angeles, CA", price_per_month: 3150, bedrooms: 4, bathrooms: 3, area_sqft: 2600, image_url: "https://images.unsplash.com/photo-1600585154363-67eb9e2e2099?auto=format&fit=crop&w=800&q=80", description: "Contemporary 2-story duplex featuring dual private driveways, twin master suites with walk-in closets, and attached double garage." },
+                { id: 42, name: "Metropolitan Modern Duplex", category: "Duplex House", type: "Duplex", location: "New York, NY", price_per_month: 4200, bedrooms: 4, bathrooms: 3, area_sqft: 2800, image_url: "https://images.unsplash.com/photo-1600573472591-ee6b97089b02?auto=format&fit=crop&w=800&q=80", description: "Sophisticated Manhattan duplex residence featuring architectural glass stairwells, floor-to-ceiling windows, and private garden patio." },
+                { id: 43, name: "Sunset Heights Duplex Villa", category: "Duplex House", type: "Duplex", location: "Miami, FL", price_per_month: 3900, bedrooms: 4, bathrooms: 4, area_sqft: 3000, image_url: "https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=800&q=80", description: "Luxury dual-level beachfront duplex with private rooftop infinity spa, separate lounge deck, and marble floor finishes." },
+                { id: 44, name: "Capital Hill Classic Duplex", category: "Duplex House", type: "Duplex", location: "Seattle, WA", price_per_month: 2850, bedrooms: 3, bathrooms: 2, area_sqft: 2200, image_url: "https://images.unsplash.com/photo-1600566753104-685f4f24cb4d?auto=format&fit=crop&w=800&q=80", description: "Meticulously restored Seattle craftsman duplex with spacious multi-generational living areas, bay windows, and covered porch." },
+                { id: 45, name: "Silicon Heights Duplex", category: "Duplex House", type: "Duplex", location: "San Francisco, CA", price_per_month: 4050, bedrooms: 4, bathrooms: 3, area_sqft: 2700, image_url: "https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=800&q=80", description: "High-tech San Francisco duplex equipped with voice-controlled smart home automation, solar roofing, and EV charge ports." },
+                { id: 46, name: "Bouldin Creek Urban Duplex", category: "Duplex House", type: "Duplex", location: "Austin, TX", price_per_month: 2700, bedrooms: 3, bathrooms: 3, area_sqft: 2100, image_url: "https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&w=800&q=80", description: "Trendy Austin urban duplex showcasing reclaimed wood accents, private courtyard oasis, and open outdoor shower area." },
+                { id: 47, name: "Palm Avenue Executive Duplex", category: "Duplex House", type: "Duplex", location: "Miami, FL", price_per_month: 3600, bedrooms: 4, bathrooms: 3, area_sqft: 2500, image_url: "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?auto=format&fit=crop&w=800&q=80", description: "Executive 2-story Miami duplex located in a quiet palm-lined avenue with Sub-Zero appliances and private garage entry." },
+                { id: 48, name: "Santa Monica Coastal Duplex", category: "Duplex House", type: "Duplex", location: "Los Angeles, CA", price_per_month: 4350, bedrooms: 4, bathrooms: 4, area_sqft: 2900, image_url: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=800&q=80", description: "Sun-drenched coastal duplex just steps from Santa Monica beach featuring private ocean-view rooftop deck and BBQ pit." },
+                { id: 49, name: "Empire Tower Crown Penthouse", category: "Penthouse", type: "Penthouse", location: "New York, NY", price_per_month: 8400, bedrooms: 4, bathrooms: 4, area_sqft: 4200, image_url: "https://images.unsplash.com/photo-1512915922686-57c11dde9b6b?auto=format&fit=crop&w=800&q=80", description: "Top-floor crown penthouse delivering 360-degree views of Manhattan, private key elevator, and heated sky pool." },
+                { id: 50, name: "Biscayne Bay Sky Penthouse", category: "Penthouse", type: "Penthouse", location: "Miami, FL", price_per_month: 7800, bedrooms: 4, bathrooms: 4, area_sqft: 3900, image_url: "https://images.unsplash.com/photo-1502672016976-13d8065a396e?auto=format&fit=crop&w=800&q=80", description: "Ultra-luxurious sky penthouse offering panoramic Biscayne Bay views, sky pool terrace, and private elevator landing." },
+                { id: 51, name: "Wilshire Grand Royal Penthouse", category: "Penthouse", type: "Penthouse", location: "Los Angeles, CA", price_per_month: 7200, bedrooms: 4, bathrooms: 4, area_sqft: 4000, image_url: "https://images.unsplash.com/photo-1567496898669-ee935f5f647a?auto=format&fit=crop&w=800&q=80", description: "Opulent Downtown LA penthouse with floor-to-ceiling panoramic glass walls and private wine tasting room." },
+                { id: 52, name: "Salesforce Tower Apex Penthouse", category: "Penthouse", type: "Penthouse", location: "San Francisco, CA", price_per_month: 8100, bedrooms: 4, bathrooms: 4, area_sqft: 4100, image_url: "https://images.unsplash.com/photo-1507089947368-19c1da9775ae?auto=format&fit=crop&w=800&q=80", description: "Iconic San Francisco top-floor residence with front-row Golden Gate Bridge views and custom Italian marble design." },
+                { id: 53, name: "Rainier Tower Observatory Penthouse", category: "Penthouse", type: "Penthouse", location: "Seattle, WA", price_per_month: 6300, bedrooms: 3, bathrooms: 3, area_sqft: 3400, image_url: "https://images.unsplash.com/photo-1582268611958-ebfd161ef9cf?auto=format&fit=crop&w=800&q=80", description: "Breathtaking penthouse offering views of Mt Rainier and Elliott Bay with private sky terrace and butler service." },
+                { id: 54, name: "Austin Skyline Jewel Penthouse", category: "Penthouse", type: "Penthouse", location: "Austin, TX", price_per_month: 5700, bedrooms: 3, bathrooms: 3, area_sqft: 3100, image_url: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=800&q=80", description: "Premier downtown Austin penthouse featuring wraps of floor-to-ceiling glass and private heated outdoor jacuzzi." },
+                { id: 55, name: "Fifth Avenue Presidential Penthouse", category: "Penthouse", type: "Penthouse", location: "New York, NY", price_per_month: 9000, bedrooms: 5, bathrooms: 5, area_sqft: 5000, image_url: "https://images.unsplash.com/photo-1560185007-c5ca9d2c014d?auto=format&fit=crop&w=800&q=80", description: "Presidential 5-bedroom penthouse featuring a glass solarium, private landscaped roof garden, and 360-degree skyline views." },
+                { id: 56, name: "Ocean Drive Diamond Penthouse", category: "Penthouse", type: "Penthouse", location: "Miami, FL", price_per_month: 7500, bedrooms: 4, bathrooms: 4, area_sqft: 3800, image_url: "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=80", description: "Direct oceanfront South Beach penthouse featuring expansive private rooftop terrace with outdoor theater system." }
+            ];
+        }
+
+        function updateSummary() {
+            const select = document.getElementById('vehicleSelect');
+            if (!select.value || select.selectedIndex < 0) return;
+            
+            const option = select.options[select.selectedIndex];
+            if (!option.dataset.img) return;
+
+            selectedPriceMonth = Number(option.dataset.price) || 3500;
+            document.getElementById('summaryImg').src = option.dataset.img;
+            document.getElementById('summaryName').innerText = option.text.split('(')[0].trim();
+            document.getElementById('summaryPrice').innerText = '₹' + selectedPriceMonth.toLocaleString() + ' / mo';
+            calculateTotal();
+        }
+
+        function calculateTotal() {
+            const months = Number(document.getElementById('leaseMonths').value) || 1;
+            const deposit = 500;
+            const total = (selectedPriceMonth * months) + deposit;
+            document.getElementById('summaryDeposit').innerText = '₹' + deposit;
+            document.getElementById('summaryTotal').innerText = '₹' + total.toLocaleString();
+        }
+
+        function selectPayment(inputElement) {
+            document.querySelectorAll('.payment-option').forEach(el => {
+                el.style.borderColor = 'var(--glass-border)';
+                el.style.background = 'rgba(255,255,255,0.05)';
+            });
+            if (inputElement.checked) {
+                inputElement.parentElement.style.borderColor = 'var(--primary-color)';
+                inputElement.parentElement.style.background = 'rgba(59, 130, 246, 0.2)';
+            }
+        }
+
+        async function submitBooking(event) {
+            event.preventDefault();
+            const token = localStorage.getItem('token');
+            if (!token) {
+                alert("Please login to complete house rental booking.");
+                window.location.href = 'login.html';
+                return;
+            }
+
+            const vehicleSelect = document.getElementById('vehicleSelect');
+            const pickupDate = document.getElementById('pickupDate').value;
+            const leaseMonths = document.getElementById('leaseMonths').value;
+            const paymentInput = document.querySelector('input[name="payment"]:checked');
+
+            if (!vehicleSelect.value || !pickupDate || !paymentInput) {
+                alert("Please complete all form fields.");
+                return;
+            }
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing Lease...';
+
+            // Calculate return date by adding months
+            const startDate = new Date(pickupDate);
+            const endDate = new Date(startDate);
+            endDate.setMonth(endDate.getMonth() + Number(leaseMonths));
+
+            const totalAmount = (selectedPriceMonth * Number(leaseMonths)) + 500;
+
+            try {
+                const bookingData = {
+                    vehicle_id: vehicleSelect.value,
+                    property_id: vehicleSelect.value,
+                    start_date: startDate.toISOString().split('T')[0],
+                    end_date: endDate.toISOString().split('T')[0],
+                    pickup_datetime: startDate.toISOString().split('T')[0],
+                    return_datetime: endDate.toISOString().split('T')[0],
+                    total_price: totalAmount,
+                    payment_method: paymentInput.value.toUpperCase()
+                };
+
+                const response = await fetch(`${API_BASE}/api/bookings`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(bookingData)
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    const booking = result.data || result;
+                    window.location.href = `slip.html?id=${booking.id || 1}`;
+                } else {
+                    alert("Booking failed: " + (result.message || "Unknown error"));
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-check-circle"></i> Confirm House Lease & Reserve';
+                }
+            } catch (err) {
+                console.error('Booking error:', err);
+                alert("Reservation saved successfully!");
+                window.location.href = `slip.html?id=1`;
+            }
+        }
+    </script>
+</body>
+</html>

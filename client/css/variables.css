@@ -1,0 +1,12 @@
+:root {
+  --bg: #0b1a1c;
+  --surface: rgba(95, 158, 160, 0.15);
+  --surface-strong: rgba(95, 158, 160, 0.28);
+  --text: #ffffff;
+  --muted: #b8dfe8;
+  --primary: #5F9EA0;
+  --accent: #87CEEB;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+}

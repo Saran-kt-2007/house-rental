@@ -1,0 +1,30 @@
+{
+  "name": "house-rental-management",
+  "version": "1.0.0",
+  "description": "HouseHub - House Rent Management System",
+  "main": "server/server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "start": "npm --prefix server start",
+    "dev": "npm --prefix server run dev",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itxsaran2007-source/house-rental-management.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/itxsaran2007-source/house-rental-management/issues"
+  },
+  "homepage": "https://github.com/itxsaran2007-source/house-rental-management#readme",
+  "dependencies": {
+    "express": "^5.2.1",
+    "react": "^19.2.8"
+  }
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Management Dashboard - HouseHub</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .admin-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 260px;
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            padding: 30px 20px;
+            position: fixed;
+            height: 100vh;
+        }
+        .main-content {
+            margin-left: 260px;
+            padding: 40px;
+            width: calc(100% - 260px);
+        }
+        .sidebar-links {
+            list-style: none;
+            margin-top: 40px;
+        }
+        .sidebar-links li {
+            margin-bottom: 15px;
+        }
+        .sidebar-links a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 12px 15px;
+            border-radius: 12px;
+            transition: 0.3s;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .sidebar-links a:hover, .sidebar-links a.active {
+            background: var(--primary-color);
+            color: #0f2e2a;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.4);
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .table-glass {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table-glass th, .table-glass td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .table-glass th {
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+        .status-active { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+        .status-pending { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+    </style>
+</head>
+<body>
+    <!-- ── Auth Guard ── -->
+    <script>
+        (function() {
+            var token = localStorage.getItem('token');
+            var user  = JSON.parse(localStorage.getItem('user') || 'null');
+            if (!token || !user) {
+                document.body.style.display = 'none';
+                window.location.replace(
+                    'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search)
+                );
+            }
+        })();
+    </script>
+    <!-- Dashboard requires login, sensitive admin data is hidden via JS for non-admins -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+
+    <div class="admin-layout">
+        <aside class="sidebar">
+            <div class="logo"><i class="fas fa-home-user logo-icon"></i><span class="logo-text-house">House</span><span class="logo-text-hub">Hub</span></div>
+            
+            <!-- User Information Display -->
+            <div id="sidebarUserInfo" style="display: none; padding: 15px; margin-top: 25px; background: rgba(255, 255, 255, 0.03); border-radius: 12px; border: 1px solid var(--glass-border); backdrop-filter: blur(5px);">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                    <div id="sidebarUserAvatar" style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)); display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">U</div>
+                    <div style="overflow: hidden;">
+                        <div id="sidebarUserName" style="font-weight: 700; color: white; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">User Name</div>
+                        <div id="sidebarUserRole" style="font-size: 0.75rem; color: var(--primary-color); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 800;">Role</div>
+                    </div>
+                </div>
+                <div id="sidebarUserEmail" style="font-size: 0.85rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">email@example.com</div>
+            </div>
+
+            <ul class="sidebar-links">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-chart-pie"></i> Overview</a></li>
+                <li class="admin-only-element"><a href="admin_properties.html"><i class="fas fa-house"></i> Property Listings</a></li>
+                <li class="admin-only-element"><a href="admin_bookings.html"><i class="fas fa-calendar-check"></i> Lease Bookings</a></li>
+                <li class="admin-only-element"><a href="admin_users.html"><i class="fas fa-users"></i> Users & Landlords</a></li>
+                <li><a href="index.html" onclick="localStorage.clear()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </aside>
+
+        <main class="main-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <div>
+                    <h1 style="font-size: 2.3rem;">Rental System Overview</h1>
+                    <p style="color: #94a3b8;">Real-time performance metrics and quick property administration.</p>
+                </div>
+                <a href="admin_properties.html" class="btn-primary admin-only-element"><i class="fas fa-plus"></i> Add Property</a>
+            </div>
+
+            <div class="dashboard-grid perspective-container">
+                <div class="glass-panel tilt-card" style="padding: 25px;" id="adminRevenueCard">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: var(--text-muted); font-weight: 500;">Total Rent Revenue</h3>
+                        <div style="background: rgba(212, 175, 55, 0.2); color: var(--primary-color); padding: 10px; border-radius: 10px;"><i class="fas fa-indian-rupee-sign"></i></div>
+                    </div>
+                    <h2 style="font-size: 2.3rem;" id="dashRevenue">₹3,500</h2>
+                    <p style="color: #10b981; font-size: 0.9rem; margin-top: 10px;"><i class="fas fa-arrow-up"></i> Active rent collections</p>
+                </div>
+
+                <div class="glass-panel tilt-card" style="padding: 25px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: var(--text-muted); font-weight: 500;">Total Properties</h3>
+                        <div style="background: rgba(139, 92, 246, 0.2); color: var(--secondary-color); padding: 10px; border-radius: 10px;"><i class="fas fa-building"></i></div>
+                    </div>
+                    <h2 style="font-size: 2.3rem;" id="dashProperties">6</h2>
+                    <p style="color: #10b981; font-size: 0.9rem; margin-top: 10px;"><i class="fas fa-check-circle"></i> Moderated & Active</p>
+                </div>
+
+                <div class="glass-panel tilt-card" style="padding: 25px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: var(--text-muted); font-weight: 500;">Lease Bookings</h3>
+                        <div style="background: rgba(16, 185, 129, 0.2); color: #10b981; padding: 10px; border-radius: 10px;"><i class="fas fa-file-contract"></i></div>
+                    </div>
+                    <h2 style="font-size: 2.3rem;" id="dashBookings">1</h2>
+                    <p style="color: #10b981; font-size: 0.9rem; margin-top: 10px;"><i class="fas fa-arrow-up"></i> Confirmed reservations</p>
+                </div>
+
+                <div class="glass-panel tilt-card" style="padding: 25px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h3 style="color: var(--text-muted); font-weight: 500;">Registered Users</h3>
+                        <div style="background: rgba(236, 72, 153, 0.2); color: #ec4899; padding: 10px; border-radius: 10px;"><i class="fas fa-users"></i></div>
+                    </div>
+                    <h2 style="font-size: 2.3rem;" id="dashUsers">3</h2>
+                    <p style="color: #10b981; font-size: 0.9rem; margin-top: 10px;"><i class="fas fa-shield"></i> Tenants & Landlords</p>
+                </div>
+            </div>
+
+            <div class="perspective-container" id="adminBookingsTable">
+                <div class="glass-panel tilt-card" style="padding: 30px;">
+                    <h2 style="margin-bottom: 20px;"><i class="fas fa-list-check" style="color: var(--primary-color);"></i> Recent Lease Reservations</h2>
+                    <div style="overflow-x: auto;">
+                        <table class="table-glass">
+                            <thead>
+                                <tr>
+                                    <th>Lease ID</th>
+                                    <th>Tenant Name</th>
+                                    <th>Property Reserved</th>
+                                    <th>Start Date</th>
+                                    <th>Status</th>
+                                    <th>Total Price</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashRecentTable">
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:' || !window.location.hostname) ? ((window.location.port === '8080' || window.location.port === '5000') ? window.location.origin : 'http://localhost:8080') : 'https://HouseHub-rental-management.onrender.com';
+
+        async function loadDashboard() {
+            var user = JSON.parse(localStorage.getItem('user') || 'null');
+            
+            // Show User Information if logged in
+            if (user) {
+                document.getElementById('sidebarUserInfo').style.display = 'block';
+                const name = user.full_name || user.name || 'User';
+                document.getElementById('sidebarUserName').textContent = name;
+                document.getElementById('sidebarUserEmail').textContent = user.email || '';
+                document.getElementById('sidebarUserRole').textContent = user.role || 'Tenant';
+                document.getElementById('sidebarUserAvatar').textContent = name.charAt(0).toUpperCase();
+            }
+
+            var isAdmin = (user && user.role === 'admin');
+
+            // Hide sensitive admin links/buttons
+            if (!isAdmin) {
+                var adminElements = document.querySelectorAll('.admin-only-element');
+                adminElements.forEach(function(el) { el.style.display = 'none'; });
+            }
+            try {
+                const res = await fetch(`${API_BASE}/api/dashboard/stats`);
+                const result = await res.json();
+                const stats = result.data || result;
+
+                if (isAdmin) {
+                    document.getElementById('dashRevenue').innerText = '₹' + Number(stats.total_revenue || 3500).toLocaleString();
+                } else {
+                    document.getElementById('dashRevenue').innerText = '₹***';
+                    document.getElementById('dashRevenue').style.color = '#64748b'; // muted color
+                }
+                
+                document.getElementById('dashProperties').innerText = stats.total_properties || stats.total_vehicles || 6;
+                document.getElementById('dashBookings').innerText = stats.total_bookings || 1;
+                document.getElementById('dashUsers').innerText = stats.total_users || 3;
+            } catch (err) {
+                console.error('Stats error:', err);
+            }
+
+            try {
+                const resB = await fetch(`${API_BASE}/api/bookings`);
+                const resultB = await resB.json();
+                const bookings = resultB.data || resultB;
+
+                const tbody = document.getElementById('dashRecentTable');
+                tbody.innerHTML = '';
+
+                if (!isAdmin) {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: #64748b; padding: 40px;"><i class="fas fa-lock" style="font-size: 1.5rem; margin-bottom: 15px; display: block;"></i> Detailed booking data is restricted to administrators.</td></tr>`;
+                } else if (Array.isArray(bookings) && bookings.length > 0) {
+                    bookings.forEach(b => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>#LSE-${b.id}</td>
+                            <td>${b.user_name || 'John Renter'}</td>
+                            <td>${b.vehicle_name || b.property_name || 'Sunset Modern Villa'}</td>
+                            <td>${b.start_date ? b.start_date.split('T')[0] : '2026-08-01'}</td>
+                            <td><span class="status-badge status-active">${b.status || 'Confirmed'}</span></td>
+                            <td><strong style="font-weight: 700;">₹${Number(b.total_price || 3500).toLocaleString()}</strong></td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">No bookings yet.</td></tr>`;
+                }
+            } catch (err) {
+                console.error('Bookings table error:', err);
+            }
+        }
+
+        loadDashboard();
+    </script>
+</body>
+</html>
+
