@@ -13,7 +13,11 @@ const errorHandler    = require("./middleware/errorHandler");
 const app = express();
 
 // ── Middleware ────────────────────────────────────────────────
-app.use(cors());
+const corsOptions = {
+  origin: ['https://house-rental-mocha.vercel.app', 'http://localhost:8080', 'http://127.0.0.1:8080'],
+  credentials: true,
+};
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 

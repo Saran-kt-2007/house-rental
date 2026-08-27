@@ -1,15 +1,14 @@
 # HouseHub - House Rent Management System
 [![Google Drive].(https://img.shields.io/badge/Google%20Drive-Folder-yellow?style=for-the-badge&logo=googledrive)](https://drive.google.com/drive/folders/1Vk5B2YZVAmcqq09trbekC39oh81dqDez?usp=sharing)
 [![GitHub Repository](https://img.shields.io/badge/GitHub-Repository-blue?style=for-the-badge&logo=github)](https://github.com/itxsaran2007-source/house-rental-management)
-[![Live Demo](https://img.shields.io/badge/Live-Demo-green?style=for-the-badge&logo=googlechrome)](https://itxsaran2007-source.github.io/house-rental-management/)
-
+[![Live Demo](https://img.shields.io/badge/Live-Demo-green?style=for-the-badge&logo=googlechrome)](https://house-rental-mocha.vercel.app)
 
 ---
 
 ## 🔗 Project Quick Links for Mentor Review
  **Google Drive Folder**: [https://drive.google.com/drive/folders/1Vk5B2YZVAmcqq09trbekC39oh81dqDez](https://drive.google.com/drive/folders/1Vk5B2YZVAmcqq09trbekC39oh81dqDez?usp=sharing)
 - **GitHub Repository**: [https://github.com/itxsaran2007-source/house-rental-management](https://github.com/itxsaran2007-source/house-rental-management)
-- **Live Demo Link**: [https://itxsaran2007-source.github.io/house-rental-management/](https://itxsaran2007-source.github.io/house-rental-management/)
+- **Live Demo Link**: [https://house-rental-mocha.vercel.app](https://house-rental-mocha.vercel.app)
 - **Local Host URL**: `http://localhost:5000`
 
 ---
