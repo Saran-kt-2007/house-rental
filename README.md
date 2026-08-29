@@ -7,7 +7,7 @@
 
 ## 🔗 Project Quick Links for Mentor Review
  **Google Drive Folder**: [https://drive.google.com/drive/folders/1Vk5B2YZVAmcqq09trbekC39oh81dqDez](https://drive.google.com/drive/folders/1Vk5B2YZVAmcqq09trbekC39oh81dqDez?usp=sharing)
-- **GitHub Repository**: [https://github.com/itxsaran2007-source/house-rental-management](https://github.com/itxsaran2007-source/house-rental-management)
+- **GitHub Repository**: (https://github.com/Saran-kt-2007/house-rental)
 - **Live Demo Link**: [https://house-rental-mocha.vercel.app](https://house-rental-mocha.vercel.app)
 - **Local Host URL**: `http://localhost:5000`
 
@@ -373,8 +373,8 @@ frontend/
 - **Admin Moderation (`admin_properties.html`)**: Admin listing approval panel.
 
 ### Demo Links
-- 📦 **GitHub Repository**: [https://github.com/itxsaran2007-source/house-rental-management](https://github.com/itxsaran2007-source/house-rental-management)
-- 🌐 **Live Demo URL**: [https://itxsaran2007-source.github.io/house-rental-management/](https://itxsaran2007-source.github.io/house-rental-management/)
+- 📦 **GitHub Repository**:(https://github.com/Saran-kt-2007/house-rental)
+- 🌐 **Live Demo URL**:(https://img.shields.io/badge/Live-Demo-green?style=for-the-badge&logo=googlechrome)](https://house-rental-mocha.vercel.app)
 - 💻 **Local Host Server**: `http://localhost:5000`
 
 ---
