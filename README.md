@@ -374,7 +374,7 @@ frontend/
 
 ### Demo Links
 - 📦 **GitHub Repository**:(https://github.com/Saran-kt-2007/house-rental)
-- 🌐 **Live Demo URL**:(https://img.shields.io/badge/Live-Demo-green?style=for-the-badge&logo=googlechrome)](https://house-rental-mocha.vercel.app)
+- 🌐 **Live Demo URL**:(https://house-rental-mocha.vercel.app)
 - 💻 **Local Host Server**: `http://localhost:5000`
 
 ---
