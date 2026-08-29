@@ -1,6 +1,6 @@
 # HouseHub - House Rent Management System
 [![Google Drive].(https://img.shields.io/badge/Google%20Drive-Folder-yellow?style=for-the-badge&logo=googledrive)](https://drive.google.com/drive/folders/1Vk5B2YZVAmcqq09trbekC39oh81dqDez?usp=sharing)
-[![GitHub Repository]https://github.com/Saran-kt-2007/house-rental
+[![GitHub Repository](https://github.com/Saran-kt-2007/house-rental)
 [![Live Demo](https://img.shields.io/badge/Live-Demo-green?style=for-the-badge&logo=googlechrome)](https://house-rental-mocha.vercel.app)
 
 ---
